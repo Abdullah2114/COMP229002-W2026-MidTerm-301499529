@@ -98,7 +98,7 @@ module.exports.update = async function (req, res, next) {
 module.exports.remove = async function (req, res, next) {
   try {
     // Delete  using the id sent in the parameter of the request
-    let result = await BookModel.deleteOne({ _id: req.params.id || req.params.bookId});
+    let result = await BookModel.deleteOne({ _id: req.params.id});
     console.log("Result: ", result);
 
     // Handle the result and send a response
