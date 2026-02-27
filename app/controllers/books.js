@@ -3,7 +3,11 @@ let BookModel = require('../models/books');
 module.exports.getBook = async function (req, res, next) {
   try {
     // Find one using the id sent in the parameter of the request
-    let book = await BookModel.findOne({ _id: req.params.bookId });
+    let book = await BookModel.findOne({ _id: req.params.id });
+
+    if (!book) {
+      throw new Error('Book not found. Are you sure it exists?')
+    }
 
     res.json({
       success: true,
@@ -65,13 +69,14 @@ module.exports.update = async function (req, res, next) {
     // Get input from the request
     let updatedBook = BookModel(req.body);
     updatedBook._id = req.params.id;
+    updatedBook.updated = Date.now();
 
     // Submit the change
-    let result = await BookModel.updateOne({ _id: req.params.id });
+    let result = await BookModel.updateOne({ _id: req.params.id }, updatedBook);
     console.log("Result: ", result);
 
     // Handle the result: send a response.
-    if (result.modifiedCount > 0) {
+    if (result.matchedCount > 0) {
       res.status(200);
       res.json(
         {
@@ -93,7 +98,7 @@ module.exports.update = async function (req, res, next) {
 module.exports.remove = async function (req, res, next) {
   try {
     // Delete  using the id sent in the parameter of the request
-    let result = await BookModel.deleteOne({ _id: req.params.id });
+    let result = await BookModel.deleteOne({ _id: req.params.id || req.params.bookId});
     console.log("Result: ", result);
 
     // Handle the result and send a response
